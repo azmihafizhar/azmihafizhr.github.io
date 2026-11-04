@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Absensi Dashboard</title>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --panel: #ffffff;
+        --panel-soft: #eef4ff;
+        --primary: #2d6df6;
+        --primary-dark: #1f57d4;
+        --success: #1bbf7a;
+        --warning: #ffb020;
+        --danger: #ef5a5a;
+        --text: #1d2430;
+        --muted: #6f7a8b;
+        --line: #e7ecf3;
+        --shadow: 0 14px 34px rgba(18, 28, 45, 0.08);
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      body {
+        min-height: 100vh;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        background: linear-gradient(180deg, #111827 0%, #172133 62%, #0f172a 100%);
+        color: #edf4ff;
+        padding: 24px 18px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 10px;
+        margin-bottom: 28px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #2d6df6, #67a2ff);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        box-shadow: var(--shadow);
+      }
+
+      .brand h2 {
+        margin: 0;
+        font-size: 1.08rem;
+      }
+
+      .nav-section {
+        margin-top: 18px;
+      }
+
+      .nav-title {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: rgba(255,255,255,0.55);
+        padding: 14px 12px 8px;
+        font-weight: 700;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 4px 0;
+        padding: 12px 14px;
+        border-radius: 12px;
+        color: rgba(237,244,255,0.92);
+      }
+
+      .nav-item.active {
+        background: rgba(255,255,255,0.06);
+      }
+
+      .nav-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.35);
+      }
+
+      .nav-item.active .nav-dot {
+        background: #8ec2ff;
+      }
+
+      .main {
+        padding: 28px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .page-title h1 {
+        margin: 0;
+        font-size: clamp(1.7rem, 2vw, 2.4rem);
+      }
+
+      .page-title p {
+        margin: 8px 0 0;
+        color: var(--muted);
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: min(280px, 100%);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        box-shadow: var(--shadow);
+      }
+
+      .search input {
+        background: transparent;
+        border: none;
+        outline: none;
+        width: 100%;
+        font-size: 0.96rem;
+        color: var(--text);
+      }
+
+      .btn {
+        border: none;
+        border-radius: 12px;
+        padding: 11px 16px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-soft {
+        background: var(--panel-soft);
+        color: var(--primary);
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+
+      .btn-primary:hover { background: var(--primary-dark); }
+      .btn-soft:hover { filter: brightness(0.98); }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(180px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+
+      .stat-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .stat-label {
+        font-size: 0.74rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .stat-value {
+        font-size: clamp(1.5rem, 2vw, 2.1rem);
+        font-weight: 800;
+      }
+
+      .icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 1.2rem;
+        color: white;
+      }
+
+      .green { background: linear-gradient(135deg, #18b66b, #4ad2a1); }
+      .yellow { background: linear-gradient(135deg, #f2a200, #f7c45c); }
+      .red { background: linear-gradient(135deg, #ef5a5a, #ff8f8f); }
+      .blue { background: linear-gradient(135deg, #2d6df6, #70a0ff); }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 22px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-header h3 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .pill {
+        background: var(--panel-soft);
+        color: var(--primary);
+        border-radius: 999px;
+        padding: 8px 10px;
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .form-wrap { padding: 20px; }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .field label {
+        font-size: 0.82rem;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .field input,
+      .field select {
+        border: 1px solid var(--line);
+        background: #fafcff;
+        border-radius: 12px;
+        padding: 12px 13px;
+        font-size: 0.95rem;
+        color: var(--text);
+        outline: none;
+      }
+
+      .field input:focus,
+      .field select:focus {
+        border-color: rgba(45,109,246,0.4);
+        box-shadow: 0 0 0 4px rgba(45,109,246,0.08);
+      }
+
+      .full { grid-column: 1 / -1; }
+
+      .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .mini-list {
+        padding: 18px 20px 20px;
+      }
+
+      .mini-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .mini-item:last-child { border-bottom: none; }
+
+      .mini-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .mini-badge {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .mini-badge.green { background: var(--success); }
+      .mini-badge.yellow { background: var(--warning); }
+      .mini-badge.red { background: var(--danger); }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+      }
+
+      th, td {
+        text-align: left;
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.94rem;
+      }
+
+      th {
+        background: #fafcff;
+        color: var(--muted);
+        font-size: 0.76rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 800;
+      }
+
+      .employee {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        background: linear-gradient(135deg, #dfeaff, #edf3ff);
+        color: var(--primary-dark);
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 11px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 800;
+      }
+
+      .status.hadir { background: rgba(27,191,122,.12); color: #12985b; }
+      .status.terlambat { background: rgba(255,176,32,.15); color: #ba7a00; }
+      .status.izin { background: rgba(239,90,90,.12); color: #c73a3a; }
+      .status.istirahat { background: rgba(45,109,246,.12); color: var(--primary-dark); }
+
+      @media (max-width: 980px) {
+        .app { grid-template-columns: 1fr; }
+        .content-grid { grid-template-columns: 1fr; }
+        .stats { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+      }
+
+      @media (max-width: 640px) {
+        .main { padding: 18px; }
+        .topbar { flex-direction: column; align-items: flex-start; }
+        .toolbar { width: 100%; }
+        .search { width: 100%; }
+        .stats { grid-template-columns: 1fr; }
+        .form-grid { grid-template-columns: 1fr; }
+        .form-actions { flex-direction: column; }
+        .btn { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">F</div>
+          <h2>Fingerspot</h2>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-title">Menu</div>
+          <div class="nav-item active"><span class="nav-dot"></span><span>Dashboard</span></div>
+          <div class="nav-item"><span class="nav-dot"></span><span>Karyawan</span></div>
+          <div class="nav-item"><span class="nav-dot"></span><span>Absensi</span></div>
+          <div class="nav-item"><span class="nav-dot"></span><span>Laporan</span></div>
+          <div class="nav-item"><span class="nav-dot"></span><span>Pengaturan</span></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div class="page-title">
+            <h1>Dashboard Absensi</h1>
+            <p>Ringkasan kehadiran hari ini</p>
+          </div>
+
+          <div class="toolbar">
+            <div class="search">
+              <span>🔎</span>
+              <input id="searchInput" type="text" placeholder="Cari karyawan..." />
+            </div>
+            <button class="btn btn-soft" type="button">Export</button>
+            <button class="btn btn-primary" type="button">+ Tambah</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Hadir</div>
+              <div id="hadirCount" class="stat-value">0</div>
+            </div>
+            <div class="icon-box green">✓</div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Terlambat</div>
+              <div id="terlambatCount" class="stat-value">0</div>
+            </div>
+            <div class="icon-box yellow">!</div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Izin</div>
+              <div id="izinCount" class="stat-value">0</div>
+            </div>
+            <div class="icon-box red">✕</div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Kehadiran</div>
+              <div id="attendanceRate" class="stat-value">0%</div>
+            </div>
+            <div class="icon-box blue">%</div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Form Absensi</h3>
+              <span class="pill">Today</span>
+            </div>
+
+            <div class="form-wrap">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="employeeSelect">Nama Karyawan</label>
+                  <select id="employeeSelect">
+                    <option value="">Pilih karyawan</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="department">Divisi</label>
+                  <input id="department" type="text" value="Operations" readonly />
+                </div>
+
+                <div class="field">
+                  <label for="checkType">Jenis</label>
+                  <select id="checkType">
+                    <option value="Hadir">Hadir</option>
+                    <option value="Terlambat">Terlambat</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Istirahat">Istirahat</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="clockTime">Waktu</label>
+                  <input id="clockTime" type="time" />
+                </div>
+
+                <div class="field full">
+                  <label for="note">Catatan</label>
+                  <input id="note" type="text" placeholder="Contoh: masuk tepat waktu / izin dinas / meeting client" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button id="resetBtn" class="btn btn-soft" type="button">Reset</button>
+                <button id="saveAttendanceBtn" class="btn btn-primary" type="button">Simpan Absensi</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel">
+            <div class="panel-header">
+              <h3>Aktivitas</h3>
+              <span class="pill">Hari ini</span>
+            </div>
+
+            <div class="mini-list">
+              <div class="mini-item">
+                <div class="mini-left">
+                  <span class="mini-badge green"></span>
+                  <div>
+                    <strong>8 Karyawan</strong><br>
+                    <small>Sudah hadir</small>
+                  </div>
+                </div>
+                <div>78%</div>
+              </div>
+
+              <div class="mini-item">
+                <div class="mini-left">
+                  <span class="mini-badge yellow"></span>
+                  <div>
+                    <strong>2 Terlambat</strong><br>
+                    <small>Masuk setelah jam 08:30</small>
+                  </div>
+                </div>
+                <div>18%</div>
+              </div>
+
+              <div class="mini-item">
+                <div class="mini-left">
+                  <span class="mini-badge red"></span>
+                  <div>
+                    <strong>1 Izin</strong><br>
+                    <small>Permintaan disetujui</small>
+                  </div>
+                </div>
+                <div>4%</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="panel" style="margin-top: 22px;">
+          <div class="panel-header">
+            <h3>Riwayat Absensi</h3>
+            <span class="pill">20 Data</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Karyawan</th>
+                  <th>Divisi</th>
+                  <th>Waktu</th>
+                  <th>Status</th>
+                  <th>Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const employees = [
+        { id: 1, name: 'Anisa Putri', dept: 'Marketing' },
+        { id: 2, name: 'Budi Santoso', dept: 'HRD' },
+        { id: 3, name: 'Chandra Wijaya', dept: 'Finance' },
+        { id: 4, name: 'Dewi Lestari', dept: 'Operations' },
+        { id: 5, name: 'Eko Prasetyo', dept: 'IT' },
+        { id: 6, name: 'Fira Amelia', dept: 'Customer Service' },
+        { id: 7, name: 'Gilang Ramadhan', dept: 'Sales' },
+        { id: 8, name: 'Hana Zahra', dept: 'Support' }
+      ];
+
+      const initialData = [
+        { employee: 'Anisa Putri', dept: 'Marketing', time: '08:10', status: 'Hadir', note: 'Masuk tepat waktu' },
+        { employee: 'Budi Santoso', dept: 'HRD', time: '08:35', status: 'Terlambat', note: 'Trafik macet' },
+        { employee: 'Chandra Wijaya', dept: 'Finance', time: '08:15', status: 'Hadir', note: 'Masuk tepat waktu' },
+        { employee: 'Dewi Lestari', dept: 'Operations', time: '08:40', status: 'Terlambat', note: 'Kendala transportasi' },
+        { employee: 'Eko Prasetyo', dept: 'IT', time: '08:00', status: 'Hadir', note: 'Check-in selesai' },
+        { employee: 'Fira Amelia', dept: 'Customer Service', time: '08:20', status: 'Hadir', note: 'Masuk tepat waktu' },
+        { employee: 'Gilang Ramadhan', dept: 'Sales', time: '09:00', status: 'Izin', note: 'Izin sakit' },
+        { employee: 'Hana Zahra', dept: 'Support', time: '08:18', status: 'Hadir', note: 'Masuk tepat waktu' }
+      ];
+
+      const storageKey = 'attendance-demo-records';
+
+      function getRecords() {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) return JSON.parse(saved);
+        localStorage.setItem(storageKey, JSON.stringify(initialData));
+        return initialData;
+      }
+
+      function saveRecords(records) {
+        localStorage.setItem(storageKey, JSON.stringify(records));
+      }
+
+      function renderEmployeeOptions() {
+        const select = document.getElementById('employeeSelect');
+        const deptInput = document.getElementById('department');
+
+        select.innerHTML = '<option value="">Pilih karyawan</option>';
+        employees.forEach(emp => {
+          const option = document.createElement('option');
+          option.value = emp.name;
+          option.textContent = emp.name;
+          select.appendChild(option);
+        });
+
+        select.addEventListener('change', function () {
+          const selected = employees.find(emp => emp.name === this.value);
+          deptInput.value = selected ? selected.dept : '';
+        });
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById('attendanceTableBody');
+        const records = getRecords();
+
+        tbody.innerHTML = records.map(item => `
+          <tr>
+            <td>
+              <div class="employee">
+                <div class="avatar">${item.employee.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase()}</div>
+                <strong>${item.employee}</strong>
+              </div>
+            </td>
+            <td>${item.dept}</td>
+            <td>${item.time}</td>
+            <td><span class="status ${item.status.toLowerCase().replace(/\s/g, '')}">${item.status}</span></td>
+            <td>${item.note}</td>
+          </tr>
+        `).join('');
+
+        updateStats();
+      }
+
+      function updateStats() {
+        const records = getRecords();
+        const hadir = records.filter(r => r.status === 'Hadir').length;
+        const terlambat = records.filter(r => r.status === 'Terlambat').length;
+        const izin = records.filter(r => r.status === 'Izin').length;
+        const rate = Math.round((hadir / employees.length) * 100);
+
+        document.getElementById('hadirCount').textContent = hadir;
+        document.getElementById('terlambatCount').textContent = terlambat;
+        document.getElementById('izinCount').textContent = izin;
+        document.getElementById('attendanceRate').textContent = `${rate}%`;
+      }
+
+      function saveAttendance() {
+        const employee = document.getElementById('employeeSelect').value;
+        const dept = document.getElementById('department').value;
+        const status = document.getElementById('checkType').value;
+        const time = document.getElementById('clockTime').value || '08:00';
+        const note = document.getElementById('note').value || 'Masuk';
+
+        if (!employee) {
+          alert('Pilih karyawan terlebih dahulu');
+          return;
+        }
+
+        const records = getRecords();
+        records.unshift({ employee, dept, time, status, note });
+        saveRecords(records);
+        renderTable();
+        resetForm();
+      }
+
+      function resetForm() {
+        document.getElementById('employeeSelect').value = '';
+        document.getElementById('department').value = '';
+        document.getElementById('note').value = '';
+        document.getElementById('checkType').value = 'Hadir';
+        document.getElementById('clockTime').value = '';
+      }
+
+      document.getElementById('saveAttendanceBtn').addEventListener('click', saveAttendance);
+      document.getElementById('resetBtn').addEventListener('click', resetForm);
+
+      document.getElementById('searchInput').addEventListener('input', function () {
+        const term = this.value.toLowerCase();
+        const records = getRecords();
+        const filtered = records.filter(item =>
+          item.employee.toLowerCase().includes(term) || item.dept.toLowerCase().includes(term)
+        );
+
+        const tbody = document.getElementById('attendanceTableBody');
+        tbody.innerHTML = filtered.map(item => `
+          <tr>
+            <td>
+              <div class="employee">
+                <div class="avatar">${item.employee.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase()}</div>
+                <strong>${item.employee}</strong>
+              </div>
+            </td>
+            <td>${item.dept}</td>
+            <td>${item.time}</td>
+            <td><span class="status ${item.status.toLowerCase().replace(/\s/g, '')}">${item.status}</span></td>
+            <td>${item.note}</td>
+          </tr>
+        `).join('');
+      });
+
+      renderEmployeeOptions();
+      renderTable();
+      document.getElementById('clockTime').value = new Date().toTimeString().slice(0, 5);
+    </script>
+  </body>
+</html>
